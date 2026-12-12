@@ -186,7 +186,7 @@ def test_all_invalid_records():
         raise AssertionError("An all-invalid dataset must raise ValueError")
 
 
-# Duplicate policy test
+# Duplicate的 policy test
 def test_duplicate_measurements_are_preserved():
     """Count both identical measurement rows, as documented by the pipeline."""
     row = make_raw_record("10", "5")
