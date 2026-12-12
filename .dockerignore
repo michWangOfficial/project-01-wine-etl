@@ -1,0 +1,17 @@
+# Exclude host-specific dependencies and repository history.
+.git/
+.venv/
+**/__pycache__/
+**/*.pyc
+**/.DS_Store
+
+# Keep the image focused on the fixed sample and application.
+output/
+data/raw/
+assets/
+FINAL_GUIDE.md
+
+# Exclude private configuration and keys.
+.env
+.aws/
+*.pem

@@ -1,0 +1,12 @@
+[project]
+name = "wine-quality-etl"
+version = "0.1.0"
+description = "A reproducible containerized Wine Quality ETL pipeline"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pandas>=2.2,<3",
+]
+
+[tool.uv]
+package = false

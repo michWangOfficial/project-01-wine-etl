@@ -1,0 +1,14 @@
+# Local environments and Python caches.
+.venv/
+__pycache__/
+*.pyc
+
+# Host metadata and generated output.
+.DS_Store
+output/
+data/raw/
+
+# Private credentials, if used in future development.
+.env
+.aws/
+*.pem
