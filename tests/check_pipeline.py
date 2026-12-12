@@ -7,12 +7,12 @@ import pandas as pd
 
 from pipeline import extract, load, run_pipeline, transform
 
-# Project paths: locate sample files relative to this test script.
+# Project paths
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data" / "sample"
 EXPECTED = ROOT / "expected"
 
-# Extraction test: verify record counts, column names, and known source values.
+# Extraction test
 def test_extract():
     """Check that the fixed CSV files produce the expected raw tables."""
     frames = extract(
@@ -46,7 +46,7 @@ def test_extract():
     assert frames["white"].iloc[0]["alcohol"] == "8.8"
     assert frames["white"].iloc[0]["quality"] == "6"
 
-# Test data helper: create a complete raw record with controlled test values.
+# Test data
 def make_raw_record(alcohol, quality):
     """Build an artificial record using the original CSV column names."""
     return {
@@ -65,7 +65,7 @@ def make_raw_record(alcohol, quality):
     }
 
 
-# Transformation test: verify normalization, numeric types, labels, and averages.
+# Transformation test
 def test_transformation():
     """Check transformation results against independently specified values."""
     raw_frames = {
@@ -113,7 +113,7 @@ def test_transformation():
         "summary_groups": 2,
     }
 
-# Invalid-data test: reject controlled bad values and verify the rejection count.
+# Invalid-data test
 def test_invalid_or_missing_data():
     """Keep one valid record and reject every deliberately invalid record."""
     valid = make_raw_record("10", "5")
@@ -153,7 +153,7 @@ def test_invalid_or_missing_data():
     }]
 
 
-# Schema test: reject missing fields and names that collide after normalization.
+# Schema test
 def test_invalid_schema():
     """Report a clear error for each unsupported input schema."""
     red = pd.DataFrame([make_raw_record("10", "5")])
@@ -174,7 +174,7 @@ def test_invalid_schema():
             raise AssertionError("An invalid schema must raise ValueError")
 
 
-# Empty-result test: stop explicitly when every input record is invalid.
+# Empty result test
 def test_all_invalid_records():
     """Reject a dataset with no valid rows instead of producing normal output."""
     red = pd.DataFrame([make_raw_record("abc", "5")])
@@ -186,7 +186,7 @@ def test_all_invalid_records():
         raise AssertionError("An all-invalid dataset must raise ValueError")
 
 
-# Duplicate-policy test: retain equal measurements when no unique ID is available.
+# Duplicate policy test
 def test_duplicate_measurements_are_preserved():
     """Count both identical measurement rows, as documented by the pipeline."""
     row = make_raw_record("10", "5")
@@ -202,7 +202,7 @@ def test_duplicate_measurements_are_preserved():
     }]
 
 
-# Loading test: verify saved values, column order, precision, and directory creation.
+# Loading test
 def test_loading():
     """Save independently constructed tables and read their values back."""
     cleaned = pd.DataFrame([{
@@ -236,7 +236,7 @@ def test_loading():
         )
 
 
-# Output comparison helper: compare every column and parsed value with a fixed oracle.
+# Output comparison helper
 def assert_output_matches_expected(output):
     """Read the checked-in expected files without regenerating them."""
     for filename in ["wine_cleaned.csv", "wine_summary.csv"]:
@@ -246,7 +246,7 @@ def assert_output_matches_expected(output):
         assert actual.to_dict("records") == expected.to_dict("records"), filename
 
 
-# Complete-pipeline test: compare real sample output with independent expected files.
+# Complete-pipeline test
 def test_complete_pipeline():
     """Run all ETL stages and compare saved output and processing counts."""
     with TemporaryDirectory() as directory:
@@ -268,7 +268,7 @@ def test_complete_pipeline():
         assert pd.read_csv(output / "wine_summary.csv").shape == (8, 4)
 
 
-# Repeat-run test: verify that reruns overwrite rather than append to the CSVs.
+# Repeat-run test
 def test_repeat_run():
     """Produce byte-identical CSV output when the same pipeline runs twice."""
     with TemporaryDirectory() as directory:
@@ -285,7 +285,7 @@ def test_repeat_run():
             assert (output / filename).read_bytes() == contents
 
 
-# CLI success test: exercise the actual script, including an output path with spaces.
+# CLI success test
 def test_cli_success():
     """Check successful command-line execution, metrics, and saved values."""
     with TemporaryDirectory() as directory:
@@ -301,7 +301,7 @@ def test_cli_success():
         assert_output_matches_expected(output)
 
 
-# CLI failure test: ensure argument, file, schema, and data errors return failure.
+# CLI failure test
 def test_cli_failures():
     """Verify clear errors and absence of new output for invalid CLI inputs."""
     with TemporaryDirectory() as directory:
@@ -335,7 +335,7 @@ def test_cli_failures():
             assert not output.exists()
 
 
-# Test runner: execute each registered test and report successful checks.
+# Test
 def main():
     if not __debug__:
         raise SystemExit("Run tests without -O: assertions must be enabled")
@@ -360,7 +360,5 @@ def main():
 
     print("Checks passed:", len(tests))
 
-
-# Script entry point: run checks when this file is executed directly.
 if __name__ == "__main__":
     main()
